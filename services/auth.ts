@@ -1,4 +1,5 @@
 import connectDB from "@/lib/db";
+import { EmailTakenError } from "@/lib/error";
 import User from "@/models/user";
 import bcrypt from "bcryptjs";
 
@@ -11,15 +12,17 @@ export async function registerUser(data: {
   const user = await User.findOne({ email: data.email });
 
   if (user) {
-    throw new Error("User already exists");
+    throw new EmailTakenError();
   }
 
   const hashedPassword = await bcrypt.hash(data.password, 12);
+
   const newUser = await User.create({
     name: data.name,
     email: data.email,
     password: hashedPassword,
   });
+
   return {
     id: newUser._id.toString(),
     name: newUser.name,
